@@ -2,19 +2,20 @@
 import AppKit
 import BrowserSwitchCore
 
-/// The menu bar icon and its menu: choose the target profile, default browser status, quit.
-/// The menu is rebuilt every time it opens, so new, renamed or deleted Brave profiles show up
-/// without restarting the app.
+/// The menu bar icon and its menu: rules, default browser status, quit.
+/// The menu is rebuilt every time it opens, so the rule file's state is always current.
 @MainActor
 final class StatusMenu: NSObject, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let menu = NSMenu()
-    private let profileSource: BraveProfileSource
-    private let targetStore: TargetStore
+    private let ruleFile: RuleFile
+    private let recentLinks: () -> [RecentLink]
+    private let onSelectRecent: (URL) -> Void
 
-    init(profileSource: BraveProfileSource, targetStore: TargetStore) {
-        self.profileSource = profileSource
-        self.targetStore = targetStore
+    init(ruleFile: RuleFile, recentLinks: @escaping () -> [RecentLink], onSelectRecent: @escaping (URL) -> Void) {
+        self.ruleFile = ruleFile
+        self.recentLinks = recentLinks
+        self.onSelectRecent = onSelectRecent
         super.init()
 
         if let button = statusItem.button {
@@ -34,32 +35,18 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     private func rebuild() {
         menu.removeAllItems()
-        menu.addItem(disabledItem("Alle Links öffnen in:"))
+        menu.addItem(disabledItem("⌥-Klick auf einen Link: Profil wählen"))
+        menu.addItem(recentLinksItem())
+        menu.addItem(.separator())
 
-        switch profileSource.load() {
-        case .failure(.notFound):
-            menu.addItem(disabledItem("Brave nicht gefunden"))
-        case .failure(.unreadable):
-            menu.addItem(disabledItem("Brave-Profile nicht lesbar"))
-        case .success(let snapshot):
-            let resolution = TargetResolver.resolve(stored: targetStore.target, snapshot: snapshot)
-            if case .missing(let target) = resolution {
-                menu.addItem(disabledItem("Zielprofil fehlt: \(target.name)"))
-            }
-            if snapshot.profiles.isEmpty {
-                menu.addItem(disabledItem("Keine Brave-Profile"))
-            }
-            for profile in snapshot.profiles {
-                let item = NSMenuItem(title: profile.name, action: #selector(selectProfile(_:)), keyEquivalent: "")
-                item.target = self
-                item.representedObject = profile.directory
-                item.image = Self.dot(profile.color)
-                if case .profile(let target) = resolution, target.directory == profile.directory {
-                    item.state = .on
-                }
-                menu.addItem(item)
-            }
+        if ruleFile.load() == .invalid {
+            let item = disabledItem("Regeldatei fehlerhaft")
+            item.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
+            menu.addItem(item)
         }
+        let edit = NSMenuItem(title: "Regeln bearbeiten …", action: #selector(editRules), keyEquivalent: "")
+        edit.target = self
+        menu.addItem(edit)
 
         menu.addItem(.separator())
         if DefaultBrowser.isDefault {
@@ -77,12 +64,66 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.addItem(quit)
     }
 
-    @objc private func selectProfile(_ sender: NSMenuItem) {
-        guard let directory = sender.representedObject as? String,
-              case .success(let snapshot) = profileSource.load(),
-              let profile = snapshot.profile(directory: directory) else { return }
-        targetStore.target = StoredTarget(profile)
-        Log.event("target profile set to \(profile.directory)")
+    /// "Letzte Links" submenu: newest first, each entry opens the picker for its link.
+    private func recentLinksItem() -> NSMenuItem {
+        let item = NSMenuItem(title: "Letzte Links", action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        submenu.autoenablesItems = false
+        let links = recentLinks()
+        if links.isEmpty {
+            submenu.addItem(disabledItem("Noch keine Links geöffnet"))
+        }
+        for link in links {
+            let entry = NSMenuItem(title: link.menuTitle(), action: #selector(selectRecent(_:)), keyEquivalent: "")
+            entry.target = self
+            entry.representedObject = link.url
+            entry.toolTip = link.url.absoluteString
+            let profile = link.profileName ?? "aktives Profil"
+            entry.attributedTitle = Self.title(link.menuTitle(), detail: profile)
+            submenu.addItem(entry)
+        }
+        if !links.isEmpty {
+            submenu.addItem(.separator())
+            submenu.addItem(disabledItem("Eintrag wählen: Profil wählen und Regel merken"))
+        }
+        item.submenu = submenu
+        return item
+    }
+
+    @objc private func selectRecent(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL else { return }
+        // Show the panel after the menu has closed, so it can take keyboard input.
+        DispatchQueue.main.async { [onSelectRecent] in
+            onSelectRecent(url)
+        }
+    }
+
+    /// "host/path   Profil" with the profile in secondary color.
+    private static func title(_ text: String, detail: String) -> NSAttributedString {
+        let font = NSFont.menuFont(ofSize: 0)
+        let result = NSMutableAttributedString(string: text, attributes: [.font: font])
+        result.append(NSAttributedString(string: "   " + detail, attributes: [
+            .font: font,
+            .foregroundColor: NSColor.secondaryLabelColor,
+        ]))
+        return result
+    }
+
+    /// Opens `rules.json` in the default app for JSON files, or TextEdit if there is none.
+    @objc private func editRules() {
+        do {
+            try ruleFile.createIfMissing()
+        } catch {
+            Log.event("cannot create rule file: \(error)")
+            Alerts.ruleNotSaved(reason: error.localizedDescription)
+            return
+        }
+        let workspace = NSWorkspace.shared
+        if workspace.urlForApplication(toOpen: ruleFile.url) != nil {
+            workspace.open(ruleFile.url)
+        } else if let textEdit = workspace.urlForApplication(withBundleIdentifier: "com.apple.TextEdit") {
+            workspace.open([ruleFile.url], withApplicationAt: textEdit, configuration: NSWorkspace.OpenConfiguration())
+        }
     }
 
     @objc private func makeDefault() {
@@ -93,18 +134,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         item.isEnabled = false
         return item
-    }
-
-    private static func dot(_ color: ProfileColor) -> NSImage {
-        let nsColor = NSColor(
-            srgbRed: CGFloat(color.red) / 255, green: CGFloat(color.green) / 255,
-            blue: CGFloat(color.blue) / 255, alpha: 1
-        )
-        return NSImage(size: NSSize(width: 12, height: 12), flipped: false) { rect in
-            nsColor.setFill()
-            NSBezierPath(ovalIn: rect.insetBy(dx: 1, dy: 1)).fill()
-            return true
-        }
     }
 }
 #endif

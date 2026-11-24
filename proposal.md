@@ -18,8 +18,9 @@ Eine Menüleisten-App, die sich als Standardbrowser einträgt. macOS gibt ihr je
 Link, sie bestimmt das Profil und reicht den Link an Brave weiter.
 
 - Gibt es eine passende Regel, öffnet der Link sofort im Zielprofil, ohne Rückfrage.
-- Ohne Regel erscheint ein Auswahl-Panel. Die Wahl dort wird zur Regel, das Panel
-  taucht also mit der Zeit immer seltener auf.
+- Ohne Regel öffnet der Link ohne Rückfrage im zuletzt aktiven Brave-Profil.
+- Mit `⌥`-Klick oder nachträglich über „Letzte Links“ im Menü erscheint ein Auswahl-Panel.
+  Die Wahl dort wird zur Regel.
 - Alles bleibt lokal: kein Netzwerk, keine Telemetrie, Regeln in einer lesbaren Datei.
 
 **Nicht im MVP:** Links, die innerhalb von Brave geklickt werden (die sieht der
@@ -28,6 +29,9 @@ Standardbrowser nie), andere Browser, Windows/Linux, Sync zwischen Macs.
 ## Bedienung
 
 ### Auswahl-Panel
+
+Erscheint bei `⌥`-Klick auf einen Link, beim Wählen eines Eintrags unter „Letzte Links“
+und wenn eine Regel auf ein gelöschtes Profil zeigt.
 
 - Schwebt an der Mausposition und nimmt der Quell-App nicht den Fokus.
 - Zeigt oben die URL mit fett hervorgehobenem Host, damit Phishing-Domains auffallen.
@@ -51,8 +55,9 @@ Passen mehrere Regeln, gewinnt die genaueste: Link vor Host vor Domain.
 ### Override
 
 Wer beim Klick `⌥` hält, bekommt das Panel auch bei bestehender Regel; die neue
-Wahl ersetzt die alte. Das Menüleisten-Symbol zeigt die letzten 10 Weiterleitungen
-(nur im Speicher) mit „Regel löschen“ und „In anderem Profil öffnen“.
+Wahl ersetzt die alte. Manche Apps (z. B. Notizen) öffnen bei `⌥`-Klick keinen Link. Dafür
+zeigt das Menüleisten-Symbol die letzten 10 Weiterleitungen (nur im Speicher); ein Eintrag
+öffnet das Panel für diesen Link. Regeln löschen geht über „Regeln bearbeiten …“.
 
 ## Anforderungen
 
@@ -62,14 +67,14 @@ Wahl ersetzt die alte. Das Menüleisten-Symbol zeigt die letzten 10 Weiterleitun
 | F2  | Kennt alle Brave-Profile mit Namen und Farbe, bemerkt neue oder umbenannte selbst             | MVP   |
 | F3  | Öffnet im gewählten Profil, egal ob Brave läuft, geschlossen ist oder ein anderes Profil vorne hat | MVP |
 | F4  | Gemerkte Links öffnen ohne Rückfrage; die genaueste Regel gewinnt                             | MVP   |
-| F5  | Unbekannte Links zeigen das Panel, vollständig per Tastatur bedienbar                         | MVP   |
+| F5  | Unbekannte Links öffnen ohne Rückfrage im zuletzt aktiven Profil; das Panel ist vollständig per Tastatur bedienbar | MVP |
 | F6  | Die Wahl wird mit der gewählten Ebene gespeichert                                             | MVP   |
-| F7  | `⌥` beim Klick erzwingt das Panel; die neue Wahl ersetzt die alte Regel                       | MVP   |
+| F7  | `⌥` beim Klick oder ein Eintrag unter „Letzte Links“ zeigt das Panel; die neue Wahl ersetzt die alte Regel | MVP |
 | F8  | Regeln überleben Neustarts und sind ohne die App lesbar und sicherbar                         | MVP   |
 | F9  | Einstellungsfenster: Regeln auflisten, ändern, löschen, URL testen                            | v1.0  |
 | F10 | Über Sicherheitsdienste umgeleitete Links (Outlook, Teams) nach dem echten Ziel zuordnen      | v1.0  |
 | F11 | Regeln abhängig von der Quell-App (z. B. Teams → Kunde)                              | v1.0  |
-| F12 | Start bei Anmeldung; optional Standardprofil statt Panel für unbekannte Links                 | v1.0  |
+| F12 | Start bei Anmeldung; optional festes Standardprofil statt des zuletzt aktiven für unbekannte Links | v1.0 |
 
 Später denkbar: Brave-Erweiterung „In anderem Profil öffnen“, weitere Browser,
 Import aus Finicky/Velja.
@@ -97,7 +102,7 @@ Aufwand: etwa 3–4 Arbeitstage bis zum MVP, rund eine Woche bis v1.0.
 ## Offene Fragen
 
 - [ ] Kommen Mails von der eigenen Firma oder vom Kunden mit umgeleiteten Links an? Dann F10 ins MVP.
-- [ ] Unbekannte Links: immer fragen oder still im privaten Profil öffnen (`⌥` für das Panel)?
+- [x] Unbekannte Links: still im zuletzt aktiven Profil öffnen; das Panel nur per `⌥` oder „Letzte Links“ (entschieden am 24.11.2026).
 - [ ] Wird der Mac zentral verwaltet, und darf der Standardbrowser geändert werden?
 - [ ] Als Open Source veröffentlichen?
 
@@ -107,7 +112,9 @@ Das MVP ist fertig, wenn eine Arbeitswoche lang kein Link mehr umkopiert werden 
 
 - [ ] ein SharePoint-Link der eigenen Firma aus Outlook im Arbeits-Profil öffnet, auch wenn das Kunden-Profil vorne ist,
 - [ ] das Login-Portal des Kunden aus Teams im Kunden-Profil öffnet,
-- [ ] ein unbekannter Link das Panel zeigt und sich per Zifferntaste ohne Maus öffnen lässt,
+- [ ] ein unbekannter Link ohne Rückfrage im zuletzt aktiven Profil öffnet,
+- [ ] ein `⌥`-Klick das Panel zeigt und sich der Link per Zifferntaste ohne Maus öffnen lässt,
+- [ ] ein Link aus „Letzte Links“ sich nachträglich einem Profil zuordnen lässt,
 - [ ] derselbe Host nach „Host merken“ nie wieder nachfragt, ein anderer Host derselben Firma schon,
 - [ ] `⌥`-Klick auf einen gemerkten Link das Panel zeigt und die neue Wahl sofort gilt,
 - [ ] `Esc` im Panel nichts öffnet,

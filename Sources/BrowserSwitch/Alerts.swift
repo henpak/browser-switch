@@ -18,13 +18,11 @@ enum Alerts {
         }
     }
 
-    /// The target profile no longer exists. Returns true if the user wants to open the link in
-    /// Brave without choosing a profile.
-    static func profileMissing(name: String, url: URL) -> Bool {
-        askOpenWithoutProfile(
-            title: "Profil „\(name)“ gibt es nicht mehr",
-            text: "Das Zielprofil wurde in Brave gelöscht. Wähle im Menü von BrowserSwitch ein anderes Profil.\n\n\(url.absoluteString)"
-        )
+    /// A rule chosen in the picker could not be saved. The link was opened anyway.
+    static func ruleNotSaved(reason: String) {
+        let alert = makeAlert(title: "Regel nicht gespeichert", text: reason)
+        alert.addButton(withTitle: "OK")
+        alert.runModal()
     }
 
     /// Brave's profile list cannot be read. Returns true if the user wants to open the link in

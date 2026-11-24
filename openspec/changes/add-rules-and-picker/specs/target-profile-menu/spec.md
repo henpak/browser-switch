@@ -2,6 +2,34 @@
 
 ## ADDED Requirements
 
+### Requirement: Letzte Links
+Das Menü SHALL unter „Letzte Links“ die zuletzt geöffneten Links zeigen, höchstens 10, den
+neuesten zuerst, jeweils mit dem Profil, in dem sie geöffnet wurden. Ein mehrfach geöffneter
+Link SHALL nur einmal, an seiner neuesten Position, erscheinen. Die Liste SHALL nur im
+Speicher liegen und nach einem Neustart der App leer sein.
+
+#### Scenario: Link geöffnet
+- **GIVEN** eine Host-Regel `contoso.sharepoint.com` → „Arbeit“
+- **WHEN** ein Link auf `contoso.sharepoint.com` geöffnet wurde und der Nutzer danach das Menü öffnet
+- **THEN** steht dieser Link oben unter „Letzte Links“ mit dem Profil „Arbeit“
+
+#### Scenario: Ohne Regel geöffnet
+- **WHEN** ein unbekannter Link im zuletzt aktiven Profil geöffnet wurde
+- **THEN** steht er unter „Letzte Links“ mit dem Vermerk „aktives Profil“
+
+#### Scenario: Mehr als zehn Links
+- **GIVEN** es wurden elf verschiedene Links geöffnet
+- **WHEN** der Nutzer das Menü öffnet
+- **THEN** stehen dort die zehn neuesten, der älteste fehlt
+
+#### Scenario: Abgebrochenes Panel
+- **WHEN** der Nutzer das Panel mit `Esc` schließt
+- **THEN** erscheint der Link nicht unter „Letzte Links“, weil er nicht geöffnet wurde
+
+#### Scenario: Neustart
+- **WHEN** die App beendet und neu gestartet wird
+- **THEN** ist „Letzte Links“ leer
+
 ### Requirement: Regeln bearbeiten
 Das Menü SHALL einen Eintrag „Regeln bearbeiten …“ enthalten, der `rules.json` im
 Standard-Programm für JSON-Dateien öffnet und die Datei vorher anlegt, falls sie fehlt. Ist

@@ -45,18 +45,21 @@ Route = .openActive                         // ohne Profilvorgabe
 Ablauf:
 
 ```
-file-URL? ──ja──> optionHeld ? picker(nur „Nur einmal“) : openActive
-   │nein
-Profile lesbar? ──nein──> profilesUnreadable
-   │ja (bzw. noch nie gestartet → openActive)
-genaueste Regel suchen
-   ├─ optionHeld ──────────────> picker(Regel als Vorbelegung)
+genaueste Regel suchen (nur http/https)
+   │
+keine Regel und kein ⌥ ──────────────────> openActive   (Local State wird nicht gelesen)
+   │
+Profile laden:  nie gestartet / leer ────> openActive
+                nicht lesbar ────────────> profilesUnreadable
+   │
+   ├─ ⌥ gehalten ─────────────> picker(Regel als Vorbelegung, ggf. Hinweis)
    ├─ Regel, Profil vorhanden ─> open(profile)
-   ├─ Regel, Profil fehlt ─────> picker(Hinweis „gibt es nicht mehr“, Ebene der Regel)
-   └─ keine Regel ─────────────> openActive
+   └─ Regel, Profil fehlt ─────> picker(Hinweis „gibt es nicht mehr“, Ebene der Regel)
 ```
 
-`AppDelegate.route(_:)` liest pro Link `Local State` und `rules.json`, ruft `decide` auf und
+Datei-URLs haben nie eine Regel. Mit ⌥ bekommen sie ein Panel, das nur „Nur einmal“ anbietet.
+
+`AppDelegate.route(_:)` liest pro Link `rules.json` (und `Local State` nur bei Bedarf), ruft `decide` auf und
 führt die Route aus. `TargetResolver`, `StoredTarget`, `TargetStore` und
 `Alerts.profileMissing` entfallen samt `TargetResolverTests`.
 *Alternative:* die Logik im `AppDelegate` lassen. Verworfen, weil die Fälle dann nur von
@@ -137,6 +140,23 @@ und sieht den Klick, nicht den Link) oder der Absender im Apple Event (enthält 
   vor dem Zeigen die vorderste App merken (`NSWorkspace.frontmostApplication`),
   BrowserSwitch aktivieren und bei `Esc` die gemerkte App wieder aktivieren.
 
+### Letzte Links
+`RecentLinks` im Core: eine Liste mit fester Länge 10 aus `(url, profileName?)`. `add`
+entfernt einen vorhandenen Eintrag mit gleicher URL und setzt den neuen an den Anfang.
+`profileName == nil` steht für „aktives Profil“. Der `AppDelegate` trägt jeden Link ein,
+den er tatsächlich an Brave gibt (`openActive`, `open`, Panel-Ergebnis), aber keinen
+abgebrochenen. Die Liste liegt nur im Speicher: URLs können vertraulich sein und gehören
+nicht auf die Platte und nicht ins Log.
+
+Ein Klick auf einen Eintrag ruft dieselbe Weiterleitung wie ein `⌥`-Klick auf
+(`route(url, optionHeld: true)`). Das Panel erscheint an der Mausposition, also unter dem
+Menü. Im Menü steht pro Eintrag Host und Pfad, gekürzt auf etwa 60 Zeichen, und rechts das
+Profil. Die volle URL steht im Tooltip.
+
+*Alternative:* „Nächsten Link nachfragen“ als Schalter im Menü. Verworfen vom Nutzer:
+Nachträgliches Zuordnen passt besser, weil man meist erst nach dem Öffnen merkt, dass das
+Profil falsch war.
+
 ### Menü
 Die Profilliste und `selectProfile` entfallen. Neu ist „Regeln bearbeiten …“: Die Datei
 wird bei Bedarf leer angelegt und mit `NSWorkspace.open` geöffnet. Hat macOS kein Programm
@@ -149,9 +169,8 @@ darüber. Der Standardbrowser-Eintrag und „Beenden“ bleiben.
   Change auf dem Mac mit Outlook, Teams und Terminal prüfen (Task 1.1). Klappt es nicht
   zuverlässig, wird mit dem Nutzer eine andere Taste oder ein anderer Auslöser entschieden,
   bevor das Panel gebaut wird.
-- [Quell-Apps reagieren selbst auf `⌥`-Klick, z. B. „ungelesen markieren“ in Slack] →
-  Beim Test in Task 1.1 mit erfassen. Ist eine wichtige App betroffen, wird die Taste
-  gewechselt (Spec-Änderung).
+- [Quell-Apps reagieren selbst auf `⌥`-Klick] → Bestätigt in Task 1.1: Notizen öffnet bei
+  `⌥`-Klick keinen Link. Abgedeckt durch „Letzte Links“, `⌥` bleibt für Apps wie Outlook.
 - [Gelöschtes Profil steht noch in `Local State`] → Das ist der zurückgestellte Fehler 6.4:
   Brave entfernt ein gelöschtes Profil verzögert, die App hält es für vorhanden und Brave
   stürzt beim Start mit diesem Profil ab. Er betrifft jetzt Regeln statt des Zielprofils

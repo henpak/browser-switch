@@ -36,6 +36,7 @@
 - [x] 6.3 Ziel „Privat“, Brave beendet, Link aus Terminal (`open https://example.com`); prüfen: Brave startet im privaten Profil
 - [ ] 6.4 Gelöschtes Testprofil als Ziel, Link öffnen; prüfen: Hinweis erscheint, Brave legt kein neues Profil an
   - **Fehlgeschlagen (2026-11-24), zurückgestellt:** Brave stürzt ab („Brave Browser wurde unerwartet beendet“), und das gelöschte Testprofil steht weiter im Menü. Vermutung, noch nicht geprüft: Brave entfernt ein gelöschtes Profil erst später aus `Local State`, die App hält es deshalb für vorhanden und startet Brave mit `--profile-directory` eines Profils, das gerade gelöscht wird.
+  - **Beobachtung (2026-11-24, ca. 1 Std. nach dem Löschen):** Das gelöschte Profil (`Profile 7`, „test“) steht weiter in `profile.info_cache` von `Local State`. Die Vermutung ist damit teilweise bestätigt; Auch das Verzeichnis `Profile 7` existiert noch. Offen ist, woran man ein gelöschtes Profil erkennt (vermutlich ein Feld in `Local State`, z. B. eine Liste zu löschender Profile).
 
 ## Workflow follow-up
 

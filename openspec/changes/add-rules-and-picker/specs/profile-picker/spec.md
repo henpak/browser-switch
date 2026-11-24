@@ -22,6 +22,17 @@ bereits eine Regel passt.
 - **WHEN** der Nutzer mit `⌥` auf einen Link auf `contoso.sharepoint.com` klickt
 - **THEN** erscheint das Panel und zeigt, dass die Regel auf „Arbeit“ zeigt
 
+### Requirement: Panel aus „Letzte Links“
+Wählt der Nutzer im Menü unter „Letzte Links“ einen Eintrag, SHALL die App das Panel für
+diesen Link zeigen, vorbelegt wie beim `⌥`-Klick. Eine Wahl im Panel SHALL den Link erneut
+im gewählten Profil öffnen und, außer bei „Nur einmal“, die Regel speichern.
+
+#### Scenario: Nachträglich merken
+- **GIVEN** ein Link auf `contoso.sharepoint.com` wurde ohne Regel im aktiven Profil „Kunde“ geöffnet, weil die Quell-App `⌥`-Klick nicht unterstützt
+- **WHEN** der Nutzer im Menü unter „Letzte Links“ diesen Eintrag wählt und im Panel mit „Host“ die `2` (Arbeit) drückt
+- **THEN** öffnet der Link in „Arbeit“
+- **AND** öffnen spätere Links auf `contoso.sharepoint.com` ohne Rückfrage in „Arbeit“
+
 ### Requirement: Inhalt des Panels
 Das Panel SHALL an der Mausposition erscheinen, ganz auf dem Bildschirm liegen und oben die
 vollständige URL mit fett hervorgehobenem Host zeigen. Darunter SHALL es alle Brave-Profile

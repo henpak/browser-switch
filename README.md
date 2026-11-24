@@ -5,8 +5,7 @@ macOS-Menüleisten-App, die sich als Standardbrowser einträgt und Links ins pas
 Idee, Scope und Anforderungen: [proposal.md](proposal.md). Die Arbeit läuft über
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) unter [`openspec/`](openspec/).
 
-**Stand:** Machbarkeitstest (Change `add-brave-profile-launch`). Alle Links öffnen im Profil,
-das im Menü angehakt ist. Regeln und Auswahl-Panel folgen.
+**Stand:** Regeln und Auswahl-Panel (Change `add-rules-and-picker`).
 
 ## Bauen und installieren
 
@@ -36,20 +35,56 @@ bestätigen. Alternativ unter **Systemeinstellungen → Schreibtisch & Dock → 
 Zurück zu Brave: dort Brave auswählen, danach kann BrowserSwitch beendet und
 `~/Applications/BrowserSwitch.app` gelöscht werden.
 
-## Machbarkeitstest
+## Bedienung
 
-1. BrowserSwitch als Standardbrowser festlegen.
-2. Im Menü **Arbeit** anhaken, in Brave ein Fenster des Kunden-Profils nach vorne holen und in
-   Outlook auf einen Link klicken. Er muss in einem Arbeits-Fenster öffnen.
-3. Im Menü **Privat** anhaken, Brave beenden, im Terminal `open https://example.com` ausführen.
-   Brave muss starten und den Link im privaten Profil zeigen.
-4. In Brave ein Testprofil anlegen, es im Menü anhaken, in Brave wieder löschen und einen Link
-   öffnen. Es muss ein Hinweis erscheinen, und Brave darf kein neues Profil anlegen.
+- **Gemerkte Links** öffnen ohne Rückfrage im Profil ihrer Regel.
+- **Unbekannte Links** öffnen ohne Rückfrage im zuletzt aktiven Brave-Profil, also dem
+  Profil, dessen Fenster in Brave zuletzt vorne war.
+- **⌥-Klick auf einen Link** (z. B. in Outlook) öffnet das Auswahl-Panel. Nicht jede App
+  öffnet Links bei ⌥-Klick; in Notizen etwa passiert dann nichts.
+- **Menü → Letzte Links** zeigt die letzten 10 geöffneten Links mit ihrem Profil. Ein Eintrag
+  öffnet das Panel für diesen Link, so lässt sich nachträglich eine Regel anlegen. Die Liste
+  liegt nur im Speicher und ist nach einem Neustart der App leer.
 
-Klappen 2 oder 3 nicht zuverlässig, wird das Projekt laut [proposal.md](proposal.md) gestoppt.
+Im Panel:
 
-Protokoll der App (ohne URLs):
+| Taste       | Wirkung                                                        |
+|-------------|----------------------------------------------------------------|
+| `1`–`9`     | Link im Profil öffnen und Regel auf der gewählten Ebene merken |
+| `⇥` / `⇧⇥`  | Ebene wechseln: Nur einmal · Dieser Link · Host · Ganze Domain |
+| `⌘C`        | URL kopieren                                                   |
+| `esc`       | Abbrechen, nichts öffnet                                       |
+
+Passen mehrere Regeln, gewinnt die genaueste: Dieser Link vor Host vor Ganze Domain. Für
+Login-Seiten von Microsoft und Google bietet das Panel nur „Nur einmal“ an.
+
+## Regeln
+
+Die Regeln stehen in `~/Library/Application Support/BrowserSwitch/rules.json`, im Menü unter
+**Regeln bearbeiten …**. Die Datei wird vor jedem Link neu gelesen, Änderungen wirken sofort.
+
+```json
+{
+  "rules" : [
+    {
+      "level" : "host",
+      "pattern" : "contoso.sharepoint.com",
+      "profileDirectory" : "Profile 1",
+      "profileName" : "Arbeit"
+    }
+  ],
+  "version" : 1
+}
+```
+
+- `level`: `link` (Host und Pfad), `host` oder `domain` (Domain mit allen Subdomains).
+- `profileDirectory`: Braves Profilordner, z. B. `Default` oder `Profile 1`. Er bleibt beim
+  Umbenennen des Profils gleich. `profileName` dient nur für Hinweise.
+- Ist die Datei kein gültiges JSON, ignoriert BrowserSwitch alle Regeln, überschreibt die
+  Datei nicht und zeigt im Menü „Regeldatei fehlerhaft“.
+
+Protokoll der App (ohne URLs; in zsh ist `log` ein eingebauter Befehl, daher der volle Pfad):
 
 ```sh
-log stream --predicate 'subsystem == "io.github.henpak.browserswitch"' --info
+/usr/bin/log stream --predicate 'subsystem == "io.github.henpak.browserswitch"' --info
 ```
