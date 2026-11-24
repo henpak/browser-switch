@@ -31,10 +31,11 @@
 
 ## 6. Machbarkeitstest (auf dem Mac, durch den Nutzer)
 
-- [ ] 6.1 `scripts/build-app.sh --open`, BrowserSwitch als Standardbrowser festlegen; prüfen: erscheint in Systemeinstellungen und ist gewählt
-- [ ] 6.2 Ziel „Arbeit“, Kunden-Fenster vorne, Link aus Outlook; prüfen: öffnet im Arbeits-Fenster
-- [ ] 6.3 Ziel „Privat“, Brave beendet, Link aus Terminal (`open https://example.com`); prüfen: Brave startet im privaten Profil
+- [x] 6.1 `scripts/build-app.sh --open`, BrowserSwitch als Standardbrowser festlegen; prüfen: erscheint in Systemeinstellungen und ist gewählt
+- [x] 6.2 Ziel „Arbeit“, Kunden-Fenster vorne, Link aus Outlook; prüfen: öffnet im Arbeits-Fenster
+- [x] 6.3 Ziel „Privat“, Brave beendet, Link aus Terminal (`open https://example.com`); prüfen: Brave startet im privaten Profil
 - [ ] 6.4 Gelöschtes Testprofil als Ziel, Link öffnen; prüfen: Hinweis erscheint, Brave legt kein neues Profil an
+  - **Fehlgeschlagen (2026-11-24), zurückgestellt:** Brave stürzt ab („Brave Browser wurde unerwartet beendet“), und das gelöschte Testprofil steht weiter im Menü. Vermutung, noch nicht geprüft: Brave entfernt ein gelöschtes Profil erst später aus `Local State`, die App hält es deshalb für vorhanden und startet Brave mit `--profile-directory` eines Profils, das gerade gelöscht wird.
 
 ## Workflow follow-up
 
