@@ -19,11 +19,12 @@
 
 ## 4. App
 
-- [ ] 4.1 App-Einstieg mit `NSApplication`, Aktivierungsmodus Accessory, Menüleisten-Symbol, Menü mit „BrowserSwitch beenden“; prüfen: CI baut, auf dem Mac erscheint nur das Menüleisten-Symbol
-- [ ] 4.2 Zielprofil-Menü: Profile mit Farbpunkt, Haken am Ziel, Klick setzt Ziel (Verzeichnis + Name in `UserDefaults`), Neu-Einlesen bei jedem Öffnen, Hinweiszeilen „Brave nicht gefunden“ und „Zielprofil fehlt: <Name>“; prüfen: auf dem Mac Szenarien aus `target-profile-menu`
-- [ ] 4.3 Standardbrowser-Status im Menü und „Als Standardbrowser festlegen“; prüfen: auf dem Mac Szenarien aus `default-browser`
-- [ ] 4.4 Links empfangen (`application(_:open:)`) und Brave über `NSWorkspace` mit Profilargument starten; Hinweise für fehlendes Profil (mit „In Brave öffnen (ohne Profilwahl)“) und fehlendes Brave (mit „URL kopieren“); prüfen: CI baut, Szenarien aus `brave-launch` auf dem Mac
+- [x] 4.1 App-Einstieg mit `NSApplication`, Aktivierungsmodus Accessory, Menüleisten-Symbol, Menü mit „BrowserSwitch beenden“; prüfen: CI baut, auf dem Mac erscheint nur das Menüleisten-Symbol
+- [x] 4.2 Zielprofil-Menü: Profile mit Farbpunkt, Haken am Ziel, Klick setzt Ziel (Verzeichnis + Name in `UserDefaults`), Neu-Einlesen bei jedem Öffnen, Hinweiszeilen „Brave nicht gefunden“ und „Zielprofil fehlt: <Name>“; prüfen: auf dem Mac Szenarien aus `target-profile-menu`
+- [x] 4.3 Standardbrowser-Status im Menü und „Als Standardbrowser festlegen“; prüfen: auf dem Mac Szenarien aus `default-browser`
+- [x] 4.4 Links empfangen (`application(_:open:)`) und Brave über `NSWorkspace` mit Profilargument starten; Hinweise für fehlendes Profil (mit „In Brave öffnen (ohne Profilwahl)“) und fehlendes Brave (mit „URL kopieren“); prüfen: CI baut, Szenarien aus `brave-launch` auf dem Mac
 - [x] 4.5 README um Bauen, Installieren, Als-Standardbrowser-Festlegen und den Machbarkeitstest ergänzen; prüfen: Befehle im README entsprechen den Skripten
+  - **Abschluss (2026-12-04):** 4.1, 4.3 und die Basis-Weiterleitung aus 4.4 sind mit der aktuellen App abgenommen. Das Zielprofil-Menü aus 4.2 und der alte Fehlerdialog für ein fehlendes Zielprofil aus 4.4 wurden durch `add-rules-and-picker` ersetzt; diese beiden Anteile gelten deshalb als überholt und nicht als erneut zu prüfende Anforderungen.
 
 ## 5. CI
 
@@ -37,8 +38,9 @@
 - [ ] 6.4 Gelöschtes Testprofil als Ziel, Link öffnen; prüfen: Hinweis erscheint, Brave legt kein neues Profil an
   - **Fehlgeschlagen (2026-11-24), zurückgestellt:** Brave stürzt ab („Brave Browser wurde unerwartet beendet“), und das gelöschte Testprofil steht weiter im Menü. Vermutung, noch nicht geprüft: Brave entfernt ein gelöschtes Profil erst später aus `Local State`, die App hält es deshalb für vorhanden und startet Brave mit `--profile-directory` eines Profils, das gerade gelöscht wird.
   - **Beobachtung (2026-11-24, ca. 1 Std. nach dem Löschen):** Das gelöschte Profil (`Profile 7`, „test“) steht weiter in `profile.info_cache` von `Local State`. Die Vermutung ist damit teilweise bestätigt; Auch das Verzeichnis `Profile 7` existiert noch. Offen ist, woran man ein gelöschtes Profil erkennt (vermutlich ein Feld in `Local State`, z. B. eine Liste zu löschender Profile).
+  - **Entscheidung (2026-12-04):** Bewusst aus diesem Abschluss ausgeklammert. Das Problem bleibt als bekanntes Restrisiko bestehen; der Change wird mit diesem einen offenen Task archiviert.
 
 ## Workflow follow-up
 
-- Nach bestandenem Machbarkeitstest den Change archivieren.
+- Nach der Abnahme den Change archivieren; 6.4 wird dabei bewusst als offener Task ausgeklammert.
 - Scheitert 6.2 oder 6.3 auch mit dem Ausweichweg `open -na`: Projekt laut Proposal stoppen.

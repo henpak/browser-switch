@@ -22,18 +22,20 @@
 ## 4. App: Weiterleitung, Panel, Menü
 
 - [x] 4.1 `AppDelegate.route(_:)` auf `LinkRouter` umstellen (Regeldatei und `Local State` pro Link lesen, `⌥` auswerten), `TargetStore` und `Alerts.profileMissing` entfernen, alte `UserDefaults`-Schlüssel beim Start löschen; prüfen: mit einer von Hand angelegten Host-Regel öffnet `open https://<host>` im Regelprofil, ein anderer Host im zuletzt aktiven Profil (`log stream` zeigt `open in profile` bzw. `open without profile`)
-- [ ] 4.2 `PickerPanel` (nicht aktivierendes `NSPanel`, Position an der Maus innerhalb des Bildschirms, SwiftUI-Inhalt mit fettem Host, Farbpunkten, Ziffern und Ebenen-Leiste, Hinweiszeile für gelöschtes Profil, Tasten über `keyDown`, Schließen bei `Esc` und `resignKey`, `⌘C` kopiert); prüfen: `⌥`-Klick aus Outlook zeigt das Panel an der Maus, `Tab` wechselt die Ebene, `Esc` schließt es und Outlook nimmt danach Tastatureingaben an. Bekommt das Panel keine Tasten, den Ausweichweg aus `design.md` umsetzen
-- [ ] 4.3 Panel-Ergebnis ausführen: in Brave öffnen und Regel per `RuleFile` speichern; prüfen: Szenarien „Host merken“, „Regel ersetzen“ und „Nur einmal“ aus `profile-picker` auf dem Mac, Inhalt von `rules.json` danach wie erwartet
-- [ ] 4.4 `StatusMenu`: Profilliste entfernen, „Regeln bearbeiten …“ (Datei bei Bedarf anlegen, Standard-Programm, sonst TextEdit) und „Regeldatei fehlerhaft“ ergänzen; prüfen: Szenarien aus dem Delta `target-profile-menu` auf dem Mac
-- [ ] 4.7 „Letzte Links“ im Menü: jeden an Brave übergebenen Link in `RecentLinks` eintragen (nicht bei Abbruch), Untermenü mit gekürztem Host und Pfad, Profil und voller URL im Tooltip, Klick öffnet das Panel wie `⌥`-Klick; prüfen: Szenarien „Letzte Links“ aus `target-profile-menu` und „Nachträglich merken“ aus `profile-picker` auf dem Mac
+- [x] 4.2 `PickerPanel` (nicht aktivierendes `NSPanel`, Position an der Maus innerhalb des Bildschirms, SwiftUI-Inhalt mit fettem Host, Farbpunkten, Ziffern und Ebenen-Leiste, Hinweiszeile für gelöschtes Profil, Tasten über `keyDown`, Schließen bei `Esc` und `resignKey`, `⌘C` kopiert); prüfen: `⌥`-Klick aus Outlook zeigt das Panel an der Maus, `Tab` wechselt die Ebene, `Esc` schließt es und Outlook nimmt danach Tastatureingaben an. Bekommt das Panel keine Tasten, den Ausweichweg aus `design.md` umsetzen
+- [x] 4.3 Panel-Ergebnis ausführen: in Brave öffnen und Regel per `RuleFile` speichern; prüfen: Szenarien „Host merken“, „Regel ersetzen“ und „Nur einmal“ aus `profile-picker` auf dem Mac, Inhalt von `rules.json` danach wie erwartet
+- [x] 4.4 `StatusMenu`: Profilliste entfernen, „Regeln bearbeiten …“ (Datei bei Bedarf anlegen, Standard-Programm, sonst TextEdit) und „Regeldatei fehlerhaft“ ergänzen; prüfen: Szenarien aus dem Delta `target-profile-menu` auf dem Mac
+- [x] 4.7 „Letzte Links“ im Menü: jeden an Brave übergebenen Link in `RecentLinks` eintragen (nicht bei Abbruch), Untermenü mit gekürztem Host und Pfad, Profil und voller URL im Tooltip, Klick öffnet das Panel wie `⌥`-Klick; prüfen: Szenarien „Letzte Links“ aus `target-profile-menu` und „Nachträglich merken“ aus `profile-picker` auf dem Mac
 - [x] 4.5 README anpassen (Bedienung mit Regeln und `⌥`-Klick, Ort und Format von `rules.json`, Abschnitt „Machbarkeitstest“ durch kurze Testanleitung ersetzen); prüfen: alle Befehle und Pfade im README stimmen mit Code und Skripten überein
 - [x] 4.6 Projekt-Proposal `proposal.md` anpassen (F5 und F7: Panel per `⌥`, unbekannte Links im aktiven Profil; F12 ohne „Standardprofil statt Panel“; offene Frage zu unbekannten Links als entschieden markieren; Akzeptanzkriterien „unbekannter Link zeigt Panel“ und „`⌥`-Klick“ entsprechend umformulieren); prüfen: kein Widerspruch mehr zu den Specs dieses Changes
+  - **Abnahme (2026-12-04):** Die App-Tasks 4.2, 4.3, 4.4 und 4.7 wurden gemeinsam mit dem Nutzer auf dem Mac abgenommen.
 
 ## 5. Gesamttest auf dem Mac
 
-- [ ] 5.1 Mit dem Nutzer alle Szenarien aus `link-rules`, `profile-picker` und `target-profile-menu` durchgehen, `⌥`-Klick auch in Teams, außer „Regel auf gelöschtes Profil“ (hängt am offenen Fehler 6.4); prüfen: jedes Szenario verhält sich wie beschrieben, gemerkte Links öffnen ohne spürbare Verzögerung
+- [x] 5.1 Mit dem Nutzer alle Szenarien aus `link-rules`, `profile-picker` und `target-profile-menu` durchgehen, `⌥`-Klick auch in Teams, außer „Regel auf gelöschtes Profil“ (hängt am offenen Fehler 6.4); prüfen: jedes Szenario verhält sich wie beschrieben, gemerkte Links öffnen ohne spürbare Verzögerung
+  - **Abnahme (2026-12-04):** Alle in diesem Task enthaltenen Szenarien einschließlich `⌥`-Klick in Teams bestanden. „Regel auf gelöschtes Profil“ bleibt entsprechend der Entscheidung zu 6.4 ausgenommen.
 
 ## Workflow follow-up
 
-- `add-brave-profile-launch` vorher archivieren (6.4 lösen oder bewusst ausklammern), sonst lehnt `openspec archive` die Deltas zu `brave-launch` und `target-profile-menu` ab.
+- `add-brave-profile-launch` vorher archivieren (6.4 ist bewusst ausgeklammert), sonst lehnt `openspec archive` die Deltas zu `brave-launch` und `target-profile-menu` ab.
 - Danach diesen Change archivieren.

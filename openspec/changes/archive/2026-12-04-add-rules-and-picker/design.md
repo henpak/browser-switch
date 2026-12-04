@@ -173,8 +173,9 @@ darüber. Der Standardbrowser-Eintrag und „Beenden“ bleiben.
   `⌥`-Klick keinen Link. Abgedeckt durch „Letzte Links“, `⌥` bleibt für Apps wie Outlook.
 - [Gelöschtes Profil steht noch in `Local State`] → Das ist der zurückgestellte Fehler 6.4:
   Brave entfernt ein gelöschtes Profil verzögert, die App hält es für vorhanden und Brave
-  stürzt beim Start mit diesem Profil ab. Er betrifft jetzt Regeln statt des Zielprofils
-  und wird hier nicht gelöst, sondern im ersten Change weiterverfolgt.
+  stürzt beim Start mit diesem Profil ab. Er betrifft jetzt Regeln statt des Zielprofils.
+  Die Lösung wurde am 2026-12-04 bewusst aus dem Abschluss beider Changes ausgeklammert
+  und bleibt ein bekanntes Restrisiko.
 - [Kurze Suffix-Liste macht „Ganze Domain“ bei seltenen Endungen zu breit] → Das Panel zeigt
   das Muster vor dem Speichern, und die Regel ist in `rules.json` korrigierbar.
 - [Handbearbeitung erzeugt Duplikate oder Tippfehler] → Ungültige Einträge werden
